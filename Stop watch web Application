@@ -1,0 +1,140 @@
+Html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stopwatch App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+    <h1>Stopwatch</h1>
+    <div class="timer" id="timer">00:00:00</div>
+
+    <div class="buttons">
+      <button id="start">Start</button>
+      <button id="pause">Pause</button>
+      <button id="reset">Reset</button>
+      <button id="lap">Lap</button>
+    </div>
+
+    <ul id="laps" class="laps"></ul>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+CSS (Style.css)
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to right, #6a11cb, #2575fc);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  text-align: center;
+  background: rgba(0,0,0,0.3);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+.timer {
+  font-size: 3rem;
+  margin: 20px 0;
+}
+
+.buttons button {
+  padding: 10px 20px;
+  margin: 10px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#start { background-color: #28a745; }
+#pause { background-color: #ffc107; }
+#reset { background-color: #dc3545; }
+#lap { background-color: #17a2b8; }
+
+.laps {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+  max-height: 200px;
+  overflow-y: auto;
+  text-align: left;
+}
+.laps li {
+  padding: 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+Script.jss
+let timerDisplay = document.getElementById('timer');
+let startBtn = document.getElementById('start');
+let pauseBtn = document.getElementById('pause');
+let resetBtn = document.getElementById('reset');
+let lapBtn = document.getElementById('lap');
+let lapsList = document.getElementById('laps');
+
+let startTime = 0;
+let elapsedTime = 0;
+let timerInterval;
+let isRunning = false;
+
+function formatTime(ms) {
+  let totalSeconds = Math.floor(ms / 1000);
+  let hours = Math.floor(totalSeconds / 3600);
+  let minutes = Math.floor((totalSeconds % 3600) / 60);
+  let seconds = totalSeconds % 60;
+
+  return (
+    String(hours).padStart(2, '0') + ':' +
+    String(minutes).padStart(2, '0') + ':' +
+    String(seconds).padStart(2, '0')
+  );
+}
+
+function updateTimer() {
+  let now = Date.now();
+  elapsedTime = now - startTime;
+  timerDisplay.textContent = formatTime(elapsedTime);
+}
+
+startBtn.addEventListener('click', () => {
+  if (!isRunning) {
+    startTime = Date.now() - elapsedTime;
+    timerInterval = setInterval(updateTimer, 1000);
+    isRunning = true;
+  }
+});
+
+pauseBtn.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  isRunning = false;
+});
+
+resetBtn.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  elapsedTime = 0;
+  isRunning = false;
+  timerDisplay.textContent = '00:00:00';
+  lapsList.innerHTML = '';
+});
+
+lapBtn.addEventListener('click', () => {
+  if (isRunning) {
+    const lapTime = formatTime(elapsedTime);
+    const lapItem = document.createElement('li');
+    lapItem.textContent = `Lap ${lapsList.children.length + 1}: ${lapTime}`;
+    lapsList.appendChild(lapItem);
+  }
+});
